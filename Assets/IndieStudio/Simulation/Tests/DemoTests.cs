@@ -150,9 +150,9 @@ namespace IndieStudio.Simulation.Tests
 
         /// <summary>
         /// The demo's length and rhythm, played on 40 seeds by three kinds of player. The goal: 10–15 minutes, the first
-        /// game shipped well inside the two weeks, a win (a finished feature, a level-up, a payment, a goal, an
-        /// achievement) at least every two minutes, and a stretch goal that most players reach but a careless one can
-        /// miss.
+        /// game shipped well inside the two weeks, a win (a solid session, a finished feature, a level-up, a payment, a
+        /// goal, an achievement) at least every two minutes, and a stretch goal that most players reach but a careless
+        /// one can miss.
         /// </summary>
         [Test]
         public void Demo_TakesTenToFifteenMinutes_WithAWinEveryCoupleOfMinutes()
@@ -192,7 +192,7 @@ namespace IndieStudio.Simulation.Tests
         }
 
         [Test]
-        public void Demo_StretchGoal_LaunchByTheFirstSundayToGetFeatured()
+        public void Demo_StretchGoal_LaunchByFridayToGetFeatured()
         {
             Project Ready(GameSimulation sim)
             {
@@ -208,11 +208,15 @@ namespace IndieStudio.Simulation.Tests
                 return project;
             }
 
+            int lastDay = DemoRules.FeatureByDay - 1;
+            Assert.AreEqual("Fri", GameCalendar.DayNames[GameCalendar.DayOfWeek(lastDay)], "The deadline players read is the real one");
+            StringAssert.Contains(GameCalendar.DayOfMonth(lastDay) + "th", DemoRules.FeatureDeadline);
+
             var early = NewDemo(5);
             var onTime = Ready(early);
             Assert.Less(early.Day, DemoRules.FeatureByDay);
             Assert.IsTrue(early.Release(onTime.Id, 2.99, out _));
-            Assert.IsTrue(early.DemoFeatured, "Out by Sunday the 7th: featured");
+            Assert.IsTrue(early.DemoFeatured, "Out by Friday the 5th: featured");
             Assert.AreEqual(DemoRules.FeatureFollowers, early.State.Audience.Followers, 1e-9, "…with new followers");
             StringAssert.Contains(DemoRules.FeatureOutlet, early.State.Inbox.Messages.Last(m => m.EventId == "launch").Body);
 
@@ -220,7 +224,7 @@ namespace IndieStudio.Simulation.Tests
             var lateGame = Ready(late);
             while (late.Day < DemoRules.FeatureByDay) late.Sleep();
             Assert.IsTrue(late.Release(lateGame.Id, 2.99, out _));
-            Assert.IsFalse(late.DemoFeatured, "Out on Monday the 8th: too late for the feature");
+            Assert.IsFalse(late.DemoFeatured, "Out on Saturday the 6th: too late for the feature");
             Assert.Greater(GameSimulation.ExpectedLaunchDayUnits(onTime), GameSimulation.ExpectedLaunchDayUnits(lateGame) * 1.3,
                 "The feature brings more copies on launch day");
 
@@ -347,6 +351,8 @@ namespace IndieStudio.Simulation.Tests
                     achievements = nowAchievements;
                 }
 
+                // A session played this well ends on two stars or more ("Solid work", "Brilliant!"): a small win of its own.
+                bool solid = performance >= 1.0;
                 Assert.IsTrue(sim.AcceptGig(sam.Id, out string error), error);
                 for (int step = 0; !s.DemoOver; step++)
                 {
@@ -383,12 +389,14 @@ namespace IndieStudio.Simulation.Tests
                         sim.PerformSlot(PlanBlock.Gig(sam.Id), performance);
                         run.GigSessions++;
                         t += BugSquashSeconds + SessionOverheadSeconds;
+                        if (solid) run.Rewards.Add((t, "solid session"));
                     }
                     else if (project != null && project.Status == ProjectStatus.InDevelopment)
                     {
                         sim.PerformSlot(PlanBlock.Develop, performance);
                         run.BuildSessions++;
                         t += WireItUpSeconds + SessionOverheadSeconds;
+                        if (solid) run.Rewards.Add((t, "solid session"));
                     }
                     else if (project != null && project.Status == ProjectStatus.ReadyToRelease)
                     {

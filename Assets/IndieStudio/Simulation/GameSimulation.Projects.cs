@@ -144,7 +144,7 @@ namespace IndieStudio.Simulation
             bool featured = State.IsDemo && State.ShippedGames == 0 && State.Day < DemoRules.FeatureByDay;
             if (featured)
             {
-                // The demo's stretch goal: out by Sunday the 7th, so the games blog features it on launch day.
+                // The demo's stretch goal: out by Friday the 5th, so the games blog features it on launch day.
                 result.MonthlyUnits[0] *= DemoRules.FeatureSalesBoost;
                 State.Audience.Followers += DemoRules.FeatureFollowers;
                 State.Flags.Add(DemoRules.FeaturedFlag);

@@ -55,13 +55,14 @@ namespace IndieStudio.Game.UI
             string hello = PlayerName != null ? $"Hi {PlayerName}! " : "";
             var modal = OpenSystemModal(MessageKind.Info, Doug(Mood.Happy), "Welcome to the Ship It! demo",
                 $"{hello}You've quit your job to make games. You have $5,000, a tired laptop, a cat, and two weeks.\n" +
-                "Your goal: ship your very first game. It takes about 15 to 20 minutes, and I'll show you everything as we go.");
+                "Your goal: ship your very first game. It takes about 10 to 15 minutes, and I'll show you everything as we go.");
             modal.parent.name = "demo-intro";
 
             var steps = Ui.Row("demo-steps");
             steps.Add(DemoStep("1", Icons.Briefcase, "act-freelance", "Take a gig", "Your friend Sam has a small job for you. It pays the rent."));
             steps.Add(DemoStep("2", Icons.Plug, "act-develop", "Build your game", "Pick an idea and wire up its features, one session at a time."));
-            steps.Add(DemoStep("3", Icons.Rocket, "bg-orange", "Ship it!", "Open a store page, pick a price and launch it to real players."));
+            steps.Add(DemoStep("3", Icons.Rocket, "bg-orange", "Ship it!",
+                $"Launch it to real players. Bonus: launch by {DemoRules.FeatureDeadline} and {DemoRules.FeatureOutlet} features it!"));
             modal.Add(steps);
 
             AddChoices(modal,
@@ -167,6 +168,14 @@ namespace IndieStudio.Game.UI
             modal.AddToClassList("modal--demo-end");
 
             modal.Add(DemoSummary(s, game, shipped));
+            if (shipped)
+            {
+                var bonus = Sim.DemoFeatured
+                    ? Ui.Pill(Icons.Star, $"Bonus goal: featured on {DemoRules.FeatureOutlet}! You launched by {DemoRules.FeatureDeadline}.", "pill--good pill--wrap demo-end__bonus")
+                    : Ui.Pill(Icons.Clock, $"Bonus goal missed: launch by {DemoRules.FeatureDeadline} and {DemoRules.FeatureOutlet} features your game. Can you make it next time?", "pill--warn pill--wrap demo-end__bonus");
+                bonus.name = "demo-end-bonus";
+                modal.Add(bonus);
+            }
             modal.Add(FullGameTeaser(s));
 
             var choices = new List<(string, string, bool, Action)>
@@ -192,19 +201,22 @@ namespace IndieStudio.Game.UI
         {
             var stats = Ui.Row("demo-end__stats");
             stats.name = "demo-end-stats";
+            int achievements = _game.Achievements.UnlockedCount;
             if (shipped && game?.Result != null)
             {
                 stats.Add(DemoStat(game.Title, $"{GameContent.Genre(game.Genre).Name} · ${game.Price:0.00}", true));
                 stats.Add(DemoStat(Fmt.Num(Math.Floor(GameSimulation.ExpectedLaunchDayUnits(game))), "copies on day one")); // as the launch show counted them
                 stats.Add(DemoStat($"{game.FeaturesDone}", "features built"));
+                stats.Add(DemoStat(achievements.ToString(), achievements == 1 ? "achievement" : "achievements"));
+                stats.Add(DemoStat((game.ReleaseDay + 1).ToString(), game.ReleaseDay == 0 ? "day to ship it" : "days to ship it"));
             }
             else
             {
                 stats.Add(DemoStat(game?.Title ?? "No game yet", game != null ? $"{Fmt.Pct(game.Progress)} built" : "Start one next time!", true));
                 stats.Add(DemoStat(game != null ? $"{game.FeaturesDone}/{game.FeatureCount}" : "0", "features built"));
+                stats.Add(DemoStat(achievements.ToString(), achievements == 1 ? "achievement" : "achievements"));
+                stats.Add(DemoStat(s.Freelance.Profile.CompletedGigs.ToString(), s.Freelance.Profile.CompletedGigs == 1 ? "gig delivered" : "gigs delivered"));
             }
-            stats.Add(DemoStat(s.Freelance.Profile.CompletedGigs.ToString(), s.Freelance.Profile.CompletedGigs == 1 ? "gig delivered" : "gigs delivered"));
-            stats.Add(DemoStat(Math.Min(s.Day + 1, DemoRules.Days).ToString(), "days in the studio"));
             return stats;
         }
 

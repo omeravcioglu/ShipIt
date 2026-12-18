@@ -371,10 +371,7 @@ namespace IndieStudio.Game.UI
             head.Add(words);
             box.Add(head);
             if (Sim.State.IsDemo)
-            {
-                box.Add(Ui.Text("This is the free demo: your first two weeks. Achievements come with the full game.", "menu-account__sub"));
-                return box;
-            }
+                box.Add(Ui.Text("This is the free demo: your first two weeks. Achievements you earn here pop up, but only the full game keeps them.", "menu-account__sub"));
             var achievements = Ui.IconBtn(Icons.Trophy, $"Achievements {game.Achievements.UnlockedCount}/{AchievementCatalog.All.Count}",
                 _studio.ShowAchievements, "btn btn--small menu-account__achievements", 16f);
             achievements.name = "menu-achievements";
@@ -416,6 +413,15 @@ namespace IndieStudio.Game.UI
             _goalsPopover.Add(Ui.Divider());
             if (s.IsDemo)
             {
+                _goalsPopover.Add(Ui.Text("BONUS GOAL", "card__title"));
+                bool featured = Sim.DemoFeatured;
+                bool open = s.ShippedGames == 0 && s.Day < DemoRules.FeatureByDay;
+                var bonus = GoalRow($"Launch by {DemoRules.FeatureDeadline}: {DemoRules.FeatureOutlet} features your game", featured, open);
+                bonus.name = "goals-bonus";
+                _goalsPopover.Add(bonus);
+                _goalsPopover.Add(Ui.Text(featured ? "Featured! More players found your game on launch day."
+                    : open ? $"{DemoRules.FeatureByDay - s.Day} day{(DemoRules.FeatureByDay - s.Day == 1 ? "" : "s")} to go. A feature brings more players on launch day."
+                    : "Missed it this time. Launch faster in your next run!", "goals-popover__note"));
                 _goalsPopover.Add(Ui.Text("THE DEMO", "card__title"));
                 _goalsPopover.Add(Ui.Text(s.ShippedGames > 0
                     ? "You shipped your first game: that's the demo complete."

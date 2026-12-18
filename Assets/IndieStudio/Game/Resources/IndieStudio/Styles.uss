@@ -2631,6 +2631,8 @@ Label {
 .demo-end__value { font-size: 26px; -unity-text-align: middle-center; white-space: normal; }
 .demo-end__label { font-size: 11px; -unity-font-style: bold; letter-spacing: 0.6px; color: var(--muted); -unity-text-align: middle-center; }
 .demo-end__more { margin: 14px 24px 0 24px; }
+.demo-end__bonus { margin: 12px 24px 0 24px; align-self: flex-start; }
+.launch__featured { margin-bottom: 10px; align-self: flex-start; }
 .demo-end__kicker { font-size: 11px; -unity-font-style: bold; letter-spacing: 1.2px; color: var(--terracotta); margin-bottom: 6px; }
 .demo-end__chips { margin-right: -6px; }
 .demo-end__chip { margin: 0 6px 6px 0; }

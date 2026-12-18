@@ -45,23 +45,29 @@ The game is prepared for Steam:
 - **Steam Cloud saves:** a conflict between two computers is put to you.
 - **A sign-in ticket** for a future game server.
 
-It all stays off, and the game plays offline, until Steamworks.NET is installed and an App ID is set. The steps,
-and the sheet to fill in on the Steamworks site, are in [`Steam/README.md`](Steam/README.md). Store-page
-assets are in `Marketing/Steam/`.
+Steamworks.NET is installed (`Packages/manifest.json`) and the App ID is Ship It!'s own (5379550), so a build
+started from Steam signs in, unlocks achievements and syncs saves. Without Steam running, the game plays
+offline. Uploading builds (`Steam/upload/Upload to Steam.cmd`), the Steamworks settings and the release
+checklist are in [`Steam/README.md`](Steam/README.md). Store-page assets are in `Marketing/Steam/`.
 
 ## The demo
 
-A free demo of chapter 1 that takes **15 to 20 minutes**: your first two weeks in the bedroom studio, and your first game.
+A free demo of chapter 1 that takes **10 to 15 minutes**: your first two weeks in the bedroom studio, and your first game, with a win every minute or two.
 
 - **It opens with a welcome** (what the demo is, in three steps) and a **How to play** page: your day, building, gigs, staying fresh, shipping and the goal. How to play is in the menu for the full game too.
-- **Doug's tutorial runs as usual for the first day.** After it, his guide keeps pointing at the next step until the game is out: Sam's gig, every feature, a store page, the launch. Players can hide it.
-- **It's the simple game.** Tiny games only, at 70% of the full game's work (about 11 Build sessions). There are gigs, coffee, the cat, rest and launch day. scratch.io is the only store.
+- **Doug's tutorial runs for the first day**, without the money and burnout lessons the demo doesn't need. After it, his guide keeps pointing at the next step until the game is out: Sam's gig, every feature, a store page, the launch. Players can hide it.
+- **It's the simple game.** Tiny games only, at 40% of the full game's work: about one Build session per feature, so most sessions end with "Feature complete!". Sam's gig is two sessions. There are gigs, coffee, the cat, rest and launch day. scratch.io is the only store.
   - The Bank, You and Shop apps carry a lock and say what they do in the full game.
   - Marketing, research and learning are left out of the day panel.
-  - There's no Vapor, no Next Fest and no achievements.
+  - There's no Vapor and no Next Fest.
+- **Wins along the way:**
+  - The founder is a quick study: Programming levels up as Sam's gig is delivered, and Art and Audio while you build.
+  - Achievements pop up as you earn them. They stay in the demo run, since a Steam demo is an app without achievements.
+  - Payments arrive with a "Paid!" note.
+- **A stretch goal:** launch by Friday the 5th and PixelPost, a games blog, features the game. That means more copies on launch day, 25 followers, and a "Featured" badge on the launch show and the end card. A typical player makes it with days to spare; a careless one misses it, and the end card dares them to try again.
 - **The clock:** the HUD's goal reads "DEMO · 9 DAYS LEFT". Doug warns three days before the end, and the last night's button says "Sleep (ends the demo)".
 - **The end.** Launching your first game ends the demo, after its launch-day show. So does the morning after Sunday the 14th. Then the end card:
-  - It says "That's the end of the demo! … I hope you liked it!" (or "Your two weeks are up!"), with what you made: the game, launch-day copies, features, gigs and days.
+  - It says "That's the end of the demo! … I hope you liked it!" (or "Your two weeks are up!"), with what you made: the game, launch-day copies, features, achievements and days to ship.
   - It lists what the full game adds.
   - Its buttons: **Wishlist Ship It! on Steam** (the Steam overlay, or the browser), **Play the demo again** and **Quit**.
   - Time stops there, and a saved finished demo opens at that card.
@@ -75,7 +81,12 @@ A free demo of chapter 1 that takes **15 to 20 minutes**: your first two weeks i
 "C:\Program Files\Unity\Hub\Editor\6000.0.32f1\Editor\Unity.exe" -batchmode -quit -projectPath . -executeMethod IndieStudio.EditorTools.GameBuilds.BuildWindowsDemoFromCommandLine -logFile Logs/build-demo.log
 ```
 
-The rules are in `Simulation/Content/DemoRules.cs`. `DemoTests` checks them and plays 40 seeds with a time model of the minigames. A typical player ships on day 5, after about 16 minutes. A careful one takes about 15 minutes, and a careless one (weaker sessions, evenings off) ships on day 10 after about 20 minutes. Putting it on Steam (a demo is an app of its own) is in [`Steam/README.md`](Steam/README.md#the-demo).
+The rules are in `Simulation/Content/DemoRules.cs`. `DemoTests` checks them and plays 40 seeds with a time model of the minigames and every celebrated win.
+- **Typical player:** ships on day 3, featured, after about 10.4 minutes, with 3 level-ups and never more than 97 seconds without a win.
+- **Careful player:** about 9.6 minutes.
+- **Careless player** (weaker sessions, evenings off): ships on day 6 after about 14 minutes, missing the stretch goal.
+
+Real first-time players read and fumble more than the model, so expect a little longer. Putting it on Steam (a demo is an app of its own) is in [`Steam/README.md`](Steam/README.md#the-demo).
 
 ## Project layout
 
@@ -101,7 +112,7 @@ The rules are in `Simulation/Content/DemoRules.cs`. `DemoTests` checks them and 
 dotnet test SimHarness/Tests
 ```
 
-It runs the same test files Unity uses: 84 tests. They cover the day/slot rules, flow, coffee, tired evenings, Next Fest and demos, launch week, player and critic reviews, achievements, the cloud-save decision, the free demo (its rules and its 15–20 minutes), and your progress (the studio's story, the week's look back, decor). Save tests check that every field survives and that a loaded game plays on identically (older save versions still load). The balance tests print a two-year economy report per strategy.
+It runs the same test files Unity uses: 86 tests. They cover the day/slot rules, flow, coffee, tired evenings, Next Fest and demos, launch week, player and critic reviews, achievements, the cloud-save decision, the free demo (its rules, its 10–15 minutes, its wins and its stretch goal), and your progress (the studio's story, the week's look back, decor). Save tests check that every field survives and that a loaded game plays on identically (older save versions still load). The balance tests print a two-year economy report per strategy.
 
 **Type-check the Unity layer against the engine DLLs, without opening the editor:**
 

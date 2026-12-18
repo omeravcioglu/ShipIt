@@ -122,7 +122,7 @@ namespace IndieStudio.Game.UI
                 new Step
                 {
                     Text = demo
-                        ? "Up here is your goal for the demo: ship your first game, within two weeks. Click it any time to see the steps."
+                        ? $"Up here is your goal for the demo: ship your first game. Launch it by {DemoRules.FeatureDeadline} and {DemoRules.FeatureOutlet}, a games blog, will feature it! Click the goal any time to see the steps."
                         : "Up here is your goal: ship your first game. Click it any time to see the steps.",
                     Target = () => "hud-goal",
                     Button = "Got it",
@@ -161,7 +161,9 @@ namespace IndieStudio.Game.UI
                 },
                 new Step
                 {
-                    Text = "Nicely done! Sam's gig needs a couple more sessions. Now for your own game: open the Project app.",
+                    Text = demo
+                        ? "Nicely done! Sam's gig needs one more session. Now for your own game: open the Project app."
+                        : "Nicely done! Sam's gig needs a couple more sessions. Now for your own game: open the Project app.",
                     Target = () => "dock-project",
                     Done = () => _studio.Current is ProjectPage || State.Projects.Count > 0,
                 },
@@ -200,6 +202,9 @@ namespace IndieStudio.Game.UI
                 },
             };
             if (demo)
+            {
+                // The demo is ten minutes, not ten weeks: money and burnout don't bite yet, so Doug skips those lessons.
+                steps.RemoveAll(st => st.Target != null && (st.Target() == "hud-runway" || st.Target() == "today-week"));
                 steps.Add(new Step
                 {
                     Guide = () => GuideText(out _),
@@ -210,8 +215,14 @@ namespace IndieStudio.Game.UI
                     },
                     Done = () => State.ShippedGames >= 1 || State.DemoOver,
                 });
+            }
             return steps;
         }
+
+        /// <summary>The demo's bonus goal, while it's still open: " Launch by Friday the 5th and PixelPost features it!"</summary>
+        string BonusTip() => State.Day < DemoRules.FeatureByDay
+            ? $" Launch by {DemoRules.FeatureDeadline} and {DemoRules.FeatureOutlet} features it!"
+            : "";
 
         /// <summary>
         /// The demo's guide after the first day: the next thing to do on the way to launch, and what to click for it.
@@ -252,16 +263,17 @@ namespace IndieStudio.Game.UI
             if (project.Status == ProjectStatus.InDevelopment)
             {
                 target = today.OpenGroup == "build" ? "build-first" : "act-build";
+                string tip = BonusTip();
                 return $"Keep building {project.Title}: {project.FeaturesDone} of {project.FeatureCount} features done. " +
-                       "Open Build your game and wire up the next one." + GuideTip();
+                       "Open Build your game and wire up the next one." + (tip.Length > 0 ? tip : GuideTip());
             }
             if (!project.HasStorePage)
             {
                 target = projectOpen ? "store-scratch" : "dock-project";
-                return $"Every feature of {project.Title} is built! Open the Project app and open a free scratch.io store page.";
+                return $"Every feature of {project.Title} is built! Open the Project app and open a free scratch.io store page." + BonusTip();
             }
             target = projectOpen ? "project-launch" : "dock-project";
-            return $"{project.Title} has a store page. In the Project app, pick a price and launch it! A Polish session first squashes a few bugs, if you like.";
+            return $"{project.Title} has a store page. In the Project app, pick a price and launch it!" + BonusTip();
         }
 
         /// <summary>A small tip now and then while you build: coffee, the cat, rest.</summary>
@@ -269,10 +281,10 @@ namespace IndieStudio.Game.UI
         {
             var s = State;
             if (GameCalendar.IsWeekend(s.Day)) return " It's the weekend: work costs a little extra burnout, so think about a lighter day.";
-            if (s.Founder.Burnout >= 10) return " You're getting tired: rest an evening to bring burnout down.";
+            if (s.Founder.Burnout >= 25) return " You're getting tired: rest an evening to bring burnout down.";
             if (s.Founder.Morale < Tuning.CatMoraleBelow && s.CatPettedDay != s.Day) return " Feeling low? Pet the cat in your room.";
             if (s.Slot == 0 && !s.CoffeeReady && s.CoffeesToday == 0 && s.Day >= 1 && s.Day <= 3)
-                return " Tip: click the mug in your room to brew a coffee. Your next session counts ×1.15.";
+                return " Tip: click the mug in your room to brew a coffee. Your next session gets 15% more done.";
             return "";
         }
 

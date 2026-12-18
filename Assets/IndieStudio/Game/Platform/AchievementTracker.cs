@@ -25,8 +25,14 @@ namespace IndieStudio.Game
         /// <summary>Forgets what was sent for the previous studio (a new or different studio was loaded).</summary>
         public void Reset() => _sent.Clear();
 
-        /// <summary>False in the demo: achievements belong to the full game (a Steam demo is its own app, without them).</summary>
+        /// <summary>False turns achievements off entirely.</summary>
         public bool Enabled { get; set; } = true;
+
+        /// <summary>
+        /// The demo: achievements pop up as you earn them, the full game's own small celebrations, but stay in this demo
+        /// run. They never reach the platform (on Steam the demo is an app of its own, without achievements).
+        /// </summary>
+        public bool LocalOnly { get; set; }
 
         public void Check(GameState state, bool quietly)
         {
@@ -35,9 +41,13 @@ namespace IndieStudio.Game
             {
                 if (_sent.Contains(achievement.Id) || !achievement.IsEarned(state)) continue;
                 _sent.Add(achievement.Id);
-                if (_platform.UnlockAchievement(achievement.Id) && !quietly) Unlocked?.Invoke(achievement);
+                bool isNew = LocalOnly || _platform.UnlockAchievement(achievement.Id);
+                if (isNew && !quietly) Unlocked?.Invoke(achievement);
             }
         }
+
+        /// <summary>Whether this player has the achievement (on the platform, or in this demo run).</summary>
+        public bool IsUnlocked(string id) => LocalOnly ? _sent.Contains(id) : _platform.IsAchievementUnlocked(id);
 
         public int UnlockedCount
         {
@@ -45,7 +55,7 @@ namespace IndieStudio.Game
             {
                 int count = 0;
                 foreach (var achievement in AchievementCatalog.All)
-                    if (_platform.IsAchievementUnlocked(achievement.Id)) count++;
+                    if (IsUnlocked(achievement.Id)) count++;
                 return count;
             }
         }

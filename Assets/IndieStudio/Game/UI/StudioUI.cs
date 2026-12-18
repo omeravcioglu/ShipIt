@@ -417,7 +417,7 @@ namespace IndieStudio.Game.UI
             _hud.CloseMenus();
             var platform = _game.Platform;
             int unlocked = _game.Achievements.UnlockedCount;
-            string where = platform.Name == "Steam" ? "on Steam" : "on this computer";
+            string where = Sim.State.IsDemo ? "in this demo run" : platform.Name == "Steam" ? "on Steam" : "on this computer";
             var modal = OpenSystemModal(MessageKind.Info, Doug(Mood.Happy), "Achievements",
                 $"{unlocked} of {AchievementCatalog.All.Count} unlocked {where}. Hidden ones reveal themselves when they happen.");
             var scroll = new ScrollView(ScrollViewMode.Vertical);
@@ -431,7 +431,7 @@ namespace IndieStudio.Game.UI
             for (int i = 0; i < AchievementCatalog.All.Count; i++)
             {
                 var achievement = AchievementCatalog.All[i];
-                (i % 2 == 0 ? left : right).Add(AchievementView.Row(achievement, platform.IsAchievementUnlocked(achievement.Id), Sim.State));
+                (i % 2 == 0 ? left : right).Add(AchievementView.Row(achievement, _game.Achievements.IsUnlocked(achievement.Id), Sim.State));
             }
             scroll.Add(columns);
             modal.Add(scroll);

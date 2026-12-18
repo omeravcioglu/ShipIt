@@ -81,14 +81,14 @@ namespace IndieStudio.Game.Tests
             yield return Frames(2);
             Assert.IsNotNull(ui.Root.Q("menu-how-to-play"));
             Assert.IsNotNull(ui.Root.Q("menu-wishlist"));
-            Assert.IsNull(ui.Root.Q("menu-achievements"), "Achievements belong to the full game");
+            Assert.IsNotNull(ui.Root.Q("menu-achievements"), "Achievements pop up in the demo too (they stay in the demo run)");
             Capture("demo_03_menu");
             ui.Hud.ToggleMenu();
             yield return Frames(2);
 
             // --- Doug's first day, as in the full game
             ui.Root.Q<StudioNameField>().Value = "Moth Lab";
-            for (int i = 0; i < 4; i++) ui.Coach.Next(); // the name, the goal, the runway, your day
+            for (int i = 0; i < 3; i++) ui.Coach.Next(); // the name, the goal, your day (the demo skips the runway lesson)
             Assert.AreEqual("Moth Lab", sim.State.StudioName);
             Assert.AreEqual("dock-gigs", ui.Coach.TargetName);
             var sam = sim.State.Freelance.Gigs.First(g => g.Client == ClientType.Friend);
@@ -108,8 +108,7 @@ namespace IndieStudio.Game.Tests
             Assert.IsNotNull(project, error);
             Assert.IsNotNull(sim.PerformSlot(PlanBlock.Develop));
             ui.ShowHome();
-            Assert.AreEqual("today-week", ui.Coach.TargetName);
-            ui.Coach.Next(); // 45 hours a week
+            Assert.AreEqual("today", ui.Coach.TargetName, "The demo skips the 45-hours lesson: next is the evening, then sleep");
             Assert.IsNotNull(sim.PerformSlot(PlanBlock.Develop));
             Assert.IsTrue(sim.IsNight);
             Settle(sim);
@@ -173,6 +172,7 @@ namespace IndieStudio.Game.Tests
             Assert.AreEqual(DemoEnd.Shipped, sim.State.DemoEnd);
             Assert.IsNull(ui.Root.Q("demo-end"), "The end card waits for the show");
             Assert.AreEqual("Continue", Label(ui.Root.Q<Button>("launch-done")));
+            Assert.IsNotNull(ui.Root.Q("launch-featured"), "Launched by Friday the 5th: featured");
             ui.LaunchShow.SkipToEnd();
             yield return new WaitForSecondsRealtime(0.6f);
             Capture("demo_07_launch_day");
@@ -184,7 +184,9 @@ namespace IndieStudio.Game.Tests
             Assert.IsTrue(ui.HasBlockingModal);
             Assert.AreEqual("That's the end of the demo!", ui.Root.Q<Label>(className: "modal__title").text);
             StringAssert.Contains("I hope you liked it", ui.Root.Q<Label>(className: "modal__body").text);
-            Assert.AreEqual(5, ui.Root.Query(className: "demo-end__stat").ToList().Count, "The game, its launch day, features, gigs and days");
+            Assert.AreEqual(5, ui.Root.Query(className: "demo-end__stat").ToList().Count, "The game, its launch day, features, achievements and days");
+            StringAssert.Contains("featured", ui.Root.Q("demo-end-bonus").Q<Label>().text, "The bonus goal, made");
+            Assert.Greater(_game.Achievements.UnlockedCount, 2, "Achievements came along the way");
             Assert.AreEqual("Wishlist Ship It! on Steam", ui.Root.Q<Button>("choice-0").Q<Label>(className: "choice__label").text);
             Assert.AreEqual("Play the demo again", ui.Root.Q<Button>("choice-1").Q<Label>(className: "choice__label").text);
             Assert.IsFalse(ui.Coach.IsActive, "Doug's guide is done once the game is out");

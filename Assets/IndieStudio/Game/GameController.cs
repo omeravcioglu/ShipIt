@@ -57,7 +57,7 @@ namespace IndieStudio.Game
 
             Settings = new GameSettings(SaveFolder != null);
             Platform = PlatformOverride ?? new OfflinePlatform(false);
-            Achievements = new AchievementTracker(Platform) { Enabled = Edition == Edition.Full };
+            Achievements = new AchievementTracker(Platform) { LocalOnly = Edition == Edition.Demo };
             if (SaveFolder != null) Saves = new SaveStore(SaveFolder, Platform.Cloud, GameEdition.SaveFileName(Edition));
 
             GameSimulation loaded = null;

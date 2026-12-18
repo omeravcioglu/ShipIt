@@ -70,6 +70,12 @@ namespace IndieStudio.Game.UI
             stats.Add(vapor
                 ? Fixed("WISHLISTS AT LAUNCH", Fmt.Num(project.Result.LaunchWishlists))
                 : Fixed("FOLLOWERS", Fmt.Num(s.Audience.Followers)));
+            if (s.IsDemo && studio.Sim.DemoFeatured)
+            {
+                var featured = Ui.Pill(Icons.Star, $"Featured on {DemoRules.FeatureOutlet}! You made the {DemoRules.FeatureDeadline} deadline: more players found it today.", "pill--good pill--wrap launch__featured");
+                featured.name = "launch-featured";
+                stats.Add(featured);
+            }
             stats.Add(Ui.Text(s.IsDemo
                 ? "Day one, as the store estimates it. Real players are trying something you made."
                 : "Day one, as the store estimates it. Launch week starts now: hotfixes count most in the first days, players want answers, and posts sell copies.", "launch__note"));

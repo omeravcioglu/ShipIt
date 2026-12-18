@@ -1,8 +1,9 @@
 # Steam integration
 
 The game is ready for Steam: **signing in**, **achievements**, **Steam Cloud saves**, and a **sign-in ticket**
-for a game server, should one ever exist. Everything runs offline until Steamworks.NET is installed and an App
-ID is set. The game then switches to Steam by itself.
+for a game server, should one ever exist. Steamworks.NET is installed and the App ID is Ship It!'s own (5379550),
+so the game switches to Steam by itself whenever Steam is running, and plays offline when it isn't.
+Uploading a build and the release checklist are under [Releasing on Steam](#releasing-on-steam).
 
 Store-page assets (capsules, screenshots, trailer, store text) are separate, in [`Marketing/Steam/`](../Marketing/Steam).
 
@@ -38,27 +39,55 @@ Store-page assets (capsules, screenshots, trailer, store text) are separate, in 
 
 ## Turning it on
 
-1. **Get an App ID.** In the Steamworks partner site, pay the Steam Direct fee and create the app. Until then,
-   **480** (Valve's "Spacewar" test app) works for trying sign-in and Steam Cloud.
-2. **Install Steamworks.NET.** In Unity, open **Window → Package Manager**, then **+ → Add package from git URL…**:
-   `https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net#2025.164.1`
-   This needs git installed. A newer release tag is fine; the Steam module avoids the parts of the API that
-   changed recently.
-3. **Set the App ID** in `Assets/IndieStudio/Steam/SteamSettings.cs`.
-4. **For the editor:** create `steam_appid.txt` in the project folder (next to `Assets/`), containing only the
-   App ID. Never ship it with a release build.
-5. **Set up the app in Steamworks:**
-   - **Stats & Achievements:** enter the 24 achievements from [achievements.md](achievements.md) with their
-     icons, then publish.
-   - **Steam Cloud:**
-     - Turn it on with **Byte quota per user** 4,000,000 and **Number of files allowed per user** 10.
-       A two-year save is about 70 KB.
-     - Leave the Auto-Cloud paths empty: the game syncs the save itself.
-     - Publish.
-6. **Release builds:** set `RestartThroughSteam` to `true` in `SteamSettings.cs`, so a copy started outside Steam
-   asks Steam to start it (that's what gives it the overlay and the signed-in player).
+Done for Ship It! (December 2026):
+1. **Steamworks.NET** is in `Packages/manifest.json`, from git:
+   `https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net#2025.164.1`. Unity
+   fetches it with git, so git must be installed.
+2. **The App ID** is 5379550 in `Assets/IndieStudio/Steam/SteamSettings.cs`. `RestartThroughSteam` is on for
+   real App IDs: a copy started outside Steam asks Steam to start it, which gives it the overlay and the
+   signed-in player.
+3. **For the editor and local tests:** `steam_appid.txt` in the project folder (next to `Assets/`) holds the App
+   ID. It's never shipped: Unity doesn't copy it into builds, the build script deletes any copy, and the depot
+   script excludes it. To try a build with Steam before a build is live, put a copy next to `Ship It.exe`, run
+   it, then delete it. Doug's first line should greet you by your Steam name.
 
-Then start Steam, sign in, and press Play. The menu should say "Signed in to Steam as …".
+Still to set up on the Steamworks site (a signed-in Steamworks account):
+- **Stats & Achievements:** enter the 24 achievements from [achievements.md](achievements.md) with their icons,
+  then publish.
+- **Steam Cloud:**
+  - Turn it on with **Byte quota per user** 4,000,000 and **Number of files allowed per user** 10. A two-year
+    save is about 70 KB.
+  - Leave the Auto-Cloud paths empty: the game syncs the save itself.
+  - Publish.
+
+## Releasing on Steam
+
+The order Valve expects, for Ship It! (App ID 5379550, Windows depot 5379551):
+
+1. **Installation settings** (Steamworks, Ship It!, Installation, General):
+   - A launch option for Windows: executable `Ship It.exe`, operating system Windows, 64-bit only.
+   - Depots: depot 5379551 for Windows content, all languages. Check the depot's number on the Depots page;
+     if it differs, rename `Steam/upload/depot_build_5379551.vdf` and the number in `app_build_5379550.vdf`.
+   - Publish the settings (Publish tab).
+2. **Build:** Unity, **Indie Studio → Build the Windows game** (or `GameBuilds.BuildWindowsGameFromCommandLine`)
+   writes `Builds/Game/Windows/Ship It.exe` (about 88 MB, Steamworks included).
+3. **Upload:** double-click `Steam/upload/Upload to Steam.cmd`.
+   - The first run downloads SteamCMD from Valve.
+   - It asks for your Steam account, password and a Steam Guard code. You type them; SteamCMD keeps only a login
+     token on this computer.
+   - The account needs the "Edit App Metadata" and "Publish App Changes To Steam" permissions.
+   - The build scripts are `app_build_5379550.vdf` and `depot_build_5379551.vdf`. Logs go to `Steam/upload/output/`.
+4. **Set the build live:** SteamPipe, Builds (`https://partner.steamgames.com/apps/builds/5379550`), on the
+   `default` branch. Then install it from your Steam library and play it once: that's what reviewers will do.
+5. **Release checklist** (Ship It!'s landing page, "View the release checklist"). Every item must be green:
+   - The store page is approved (it has been in review since October).
+   - A build is live on `default`, with launch options and depots set.
+   - A price is submitted and approved (Pricing), or the game is set to free.
+   - System requirements are filled in.
+   - The content survey is complete (it is).
+   - The release date is set. Steam wants the "Coming Soon" page live for at least two weeks before release.
+6. **Submit for review:** Valve tests the build, usually within 3 to 5 business days. When it passes, the game
+   is released from the same page on the release date. That button is final, so it stays your click.
 
 ## The demo
 
@@ -69,19 +98,20 @@ Demo" button. Players wishlist the full game, not the demo, and a demo costs no 
 1. **Create the demo app.** In Steamworks, open Ship It! (App ID 5379550). Then go to **All Associated Packages,
    DLC, Demos and Tools**, and under **Demos** create a new demo named "Ship It! Demo". Steam gives it its own App ID.
 2. **Put that App ID in `Assets/IndieStudio/Steam/SteamSettings.cs`** as `DemoAppId`. A demo build uses
-   `DemoAppId`, and the full game uses `FullGameAppId`. When both are real IDs, set `RestartThroughSteam` to `true`.
+   `DemoAppId`, and the full game uses `FullGameAppId`. `RestartThroughSteam` turns on by itself for a real ID.
 3. **Set the demo up in Steamworks:**
    - **Installation → General:** a launch option for Windows (64-bit) running `Ship It Demo.exe`.
-   - **No achievements:** the demo doesn't unlock any.
+   - **No achievements on Steam:** the demo shows them as you earn them, but keeps them in the demo run.
    - **Steam Cloud is optional.** The demo saves `demo.isav` and works without it. To carry demo studios between
      computers, use the same quota as the full game (4,000,000 bytes, 10 files).
    - Publish the settings.
 4. **Build it:** **Indie Studio → Build the Windows demo** writes `Builds/Demo/Windows/` (no `steam_appid.txt`, no
    debug symbols).
 5. **Upload it with SteamPipe:**
-   - Use the Steamworks SDK's `tools/ContentBuilder`. In its `app_build` script, use the demo's App ID and its
-     first depot (the App ID + 1, created with the app), with `Builds/Demo/Windows` as the content root.
-   - Run `builder/steamcmd.exe +login <account> +run_app_build ..\scripts\app_build_<demo app id>.vdf +quit`.
+   - Copy `Steam/upload/app_build_5379550.vdf` and `depot_build_5379551.vdf` for the demo's App ID and its first
+     depot (the App ID + 1), with `..\..\Builds\Demo\Windows\` as the content root.
+   - Run `Steam/upload/steamcmd/steamcmd.exe +login <account> +run_app_build <the demo's app build script> +quit`
+     (the full game's upload script downloads SteamCMD there on its first run).
    - In **SteamPipe → Builds**, set the new build live on the `default` branch.
 6. **Review and release:** complete the demo's checklist and submit it for review. Once approved, release it from
    the demo's page. It can go live before the full game's release date, which is the point of a demo (and what
